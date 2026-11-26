@@ -8,8 +8,8 @@ import {
   type RailSystem,
 } from '../lib/fare'
 import type { Station } from '../lib/fare/types'
-import { buildRailText } from '../lib/templates'
-import { OutputPanel } from './OutputPanel'
+import { buildRailBackText, buildRailOutText, buildRailText } from '../lib/templates'
+import { SplitLegOutputPanel } from './OutputPanel'
 import { useEffect, useMemo, useState } from 'react'
 
 type Props = {
@@ -73,7 +73,9 @@ export function RailModule({ company }: Props) {
 
   const [manualOut, setManualOut] = useState('')
   const [manualBack, setManualBack] = useState('')
-  const [output, setOutput] = useState('')
+  const [outputCombined, setOutputCombined] = useState('')
+  const [outputOut, setOutputOut] = useState('')
+  const [outputBack, setOutputBack] = useState('')
   const [error, setError] = useState('')
   const [fareHint, setFareHint] = useState('')
 
@@ -109,7 +111,9 @@ export function RailModule({ company }: Props) {
     setToBack('')
     setManualOut('')
     setManualBack('')
-    setOutput('')
+    setOutputCombined('')
+    setOutputOut('')
+    setOutputBack('')
     setFareHint('')
   }, [system])
 
@@ -172,12 +176,27 @@ export function RailModule({ company }: Props) {
       return
     }
 
-    setOutput(
-      buildRailText({
+    const textParams = {
+      company: trimmedCompany,
+      fromOut: fromOutSt.nameTh,
+      toOut: toOutSt.nameTh,
+      fareOut,
+      fromBack: fromBackSt.nameTh,
+      toBack: toBackSt.nameTh,
+      fareBack,
+    }
+    setOutputCombined(buildRailText(textParams))
+    setOutputOut(
+      buildRailOutText({
         company: trimmedCompany,
         fromOut: fromOutSt.nameTh,
         toOut: toOutSt.nameTh,
         fareOut,
+      }),
+    )
+    setOutputBack(
+      buildRailBackText({
+        company: trimmedCompany,
         fromBack: fromBackSt.nameTh,
         toBack: toBackSt.nameTh,
         fareBack,
@@ -295,7 +314,11 @@ export function RailModule({ company }: Props) {
           สร้างข้อความ
         </button>
       </div>
-      <OutputPanel text={output} />
+      <SplitLegOutputPanel
+        combined={outputCombined}
+        outLeg={outputOut}
+        backLeg={outputBack}
+      />
     </div>
   )
 }

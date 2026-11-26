@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react'
 import { formatMoney } from '../lib/formatMoney'
-import { buildPrivateCarText } from '../lib/templates'
-import { OutputPanel } from './OutputPanel'
+import {
+  buildPrivateCarBackText,
+  buildPrivateCarOutText,
+  buildPrivateCarText,
+} from '../lib/templates'
+import { SplitLegOutputPanel } from './OutputPanel'
 
 type Props = {
   company: string
@@ -11,7 +15,9 @@ export function PrivateCarModule({ company }: Props) {
   const [outKm, setOutKm] = useState('')
   const [backKm, setBackKm] = useState('')
   const [rate, setRate] = useState('5.5')
-  const [output, setOutput] = useState('')
+  const [outputCombined, setOutputCombined] = useState('')
+  const [outputOut, setOutputOut] = useState('')
+  const [outputBack, setOutputBack] = useState('')
   const [error, setError] = useState('')
 
   function handleGenerate() {
@@ -32,14 +38,15 @@ export function PrivateCarModule({ company }: Props) {
       setError('กรุณากรอกเรทต่อกิโลเมตรให้ถูกต้อง')
       return
     }
-    setOutput(
-      buildPrivateCarText({
-        company: trimmedCompany,
-        outKm: out,
-        backKm: back,
-        rate: rateNum,
-      }),
-    )
+    const params = {
+      company: trimmedCompany,
+      outKm: out,
+      backKm: back,
+      rate: rateNum,
+    }
+    setOutputCombined(buildPrivateCarText(params))
+    setOutputOut(buildPrivateCarOutText({ company: trimmedCompany, outKm: out, rate: rateNum }))
+    setOutputBack(buildPrivateCarBackText({ company: trimmedCompany, backKm: back, rate: rateNum }))
   }
 
   const preview = useMemo(() => {
@@ -116,7 +123,11 @@ export function PrivateCarModule({ company }: Props) {
           สร้างข้อความ
         </button>
       </div>
-      <OutputPanel text={output} />
+      <SplitLegOutputPanel
+        combined={outputCombined}
+        outLeg={outputOut}
+        backLeg={outputBack}
+      />
     </div>
   )
 }
